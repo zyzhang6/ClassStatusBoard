@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Coach Test</title>
+</head>
+<body>
+    <div id="test-output">Loading...</div>
+    
+    <script>
+        console.log('Test page loaded');
+        document.getElementById('test-output').innerHTML = 'Test page loaded - check console';
+        
+        // Test if basic JavaScript works
+        try {
+            console.log('Basic JavaScript working');
+            
+            // Test fetch API
+            if (typeof fetch !== 'undefined') {
+                console.log('Fetch API available');
+            } else {
+                console.log('Fetch API not available');
+            }
+            
+            // Test localStorage
+            if (typeof localStorage !== 'undefined') {
+                console.log('localStorage available');
+            } else {
+                console.log('localStorage not available');
+            }
+            
+        } catch (error) {
+            console.error('Basic test error:', error);
+        }
+    </script>
+    
+    <!-- Load dependencies one by one -->
+    <script>
+        console.log('Loading DateUtils...');
+    </script>
+    <script src="js/utils/DateUtils.js"></script>
+    
+    <script>
+        console.log('DateUtils loaded:', typeof DateUtils !== 'undefined');
+        console.log('Loading StatusUtils...');
+    </script>
+    <script src="js/utils/StatusUtils.js"></script>
+    
+    <script>
+        console.log('StatusUtils loaded:', typeof StatusUtils !== 'undefined');
+        console.log('Loading Tooltip...');
+    </script>
+    <script src="js/components/Tooltip.js"></script>
+    
+    <script>
+        console.log('Tooltip loaded:', typeof Tooltip !== 'undefined');
+        console.log('Loading StatusCell...');
+    </script>
+    <script src="js/components/StatusCell.js"></script>
+    
+    <script>
+        console.log('StatusCell loaded:', typeof StatusCell !== 'undefined');
+        console.log('Loading StatusGrid...');
+    </script>
+    <script src="js/components/StatusGrid.js"></script>
+    
+    <script>
+        console.log('StatusGrid loaded:', typeof StatusGrid !== 'undefined');
+        console.log('Loading coach.js...');
+    </script>
+    <script src="js/coach.js"></script>
+    
+    <script>
+        console.log('All scripts loaded');
+        console.log('CoachDashboard available:', typeof window.CoachDashboard !== 'undefined');
+    </script>
+</body>
+</html>

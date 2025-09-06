@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Dashboard Test</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/coach.css">
+</head>
+<body>
+    <div id="test-output"></div>
+    
+    <!-- Scripts in correct order -->
+    <script src="js/utils/DateUtils.js"></script>
+    <script src="js/utils/StatusUtils.js"></script>
+    <script src="js/components/Tooltip.js"></script>
+    <script src="js/components/StatusCell.js"></script>
+    <script src="js/components/StatusGrid.js"></script>
+    
+    <script>
+        // Test script loading
+        const output = document.getElementById('test-output');
+        
+        function log(message) {
+            output.innerHTML += '<p>' + message + '</p>';
+            console.log(message);
+        }
+        
+        // Test if all classes are available
+        log('Testing component availability...');
+        
+        try {
+            log('DateUtils: ' + (typeof DateUtils !== 'undefined' ? 'Available' : 'Missing'));
+            log('StatusUtils: ' + (typeof StatusUtils !== 'undefined' ? 'Available' : 'Missing'));
+            log('Tooltip: ' + (typeof Tooltip !== 'undefined' ? 'Available' : 'Missing'));
+            log('StatusCell: ' + (typeof StatusCell !== 'undefined' ? 'Available' : 'Missing'));
+            log('StatusGrid: ' + (typeof StatusGrid !== 'undefined' ? 'Available' : 'Missing'));
+            
+            // Test creating components
+            if (typeof StatusCell !== 'undefined') {
+                const testCell = new StatusCell({
+                    location: 'Location A',
+                    timeSlot: '9am',
+                    isInteractive: true
+                });
+                log('StatusCell creation: Success');
+            }
+            
+            if (typeof StatusGrid !== 'undefined') {
+                const testContainer = document.createElement('div');
+                const testGrid = new StatusGrid(testContainer, {
+                    isInteractive: true
+                });
+                log('StatusGrid creation: Success');
+            }
+            
+        } catch (error) {
+            log('Error: ' + error.message);
+            console.error(error);
+        }
+    </script>
+</body>
+</html>

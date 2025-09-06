@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Test - Class Status Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <h1>Component Test Page</h1>
+    <p>This page tests the shared frontend components.</p>
+    
+    <h2>Parent Dashboard View (Read-only)</h2>
+    <div id="parent-grid"></div>
+    
+    <h2>Coach Dashboard View (Interactive)</h2>
+    <div id="coach-grid"></div>
+    
+    <div id="status-info" style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+        <h3>Status Information</h3>
+        <p>Click on cells in the coach view to toggle status. Hover over any cell to see timestamp information.</p>
+    </div>
+
+    <!-- Load components -->
+    <script src="js/utils/DateUtils.js"></script>
+    <script src="js/utils/StatusUtils.js"></script>
+    <script src="js/components/Tooltip.js"></script>
+    <script src="js/components/StatusCell.js"></script>
+    <script src="js/components/StatusGrid.js"></script>
+    
+    <script>
+        // Initialize components after page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create parent dashboard (read-only)
+            const parentContainer = document.getElementById('parent-grid');
+            const parentGrid = new StatusGrid(parentContainer, {
+                isInteractive: false
+            });
+            
+            // Create coach dashboard (interactive)
+            const coachContainer = document.getElementById('coach-grid');
+            const coachGrid = new StatusGrid(coachContainer, {
+                isInteractive: true,
+                onStatusChange: function(location, timeSlot, newStatus) {
+                    console.log(`Status change: ${location} ${timeSlot} -> ${newStatus}`);
+                    
+                    // Update both grids to simulate real-time sync
+                    const timestamp = new Date().toISOString();
+                    parentGrid.updateStatus(location, timeSlot, newStatus, timestamp, 'coach');
+                    coachGrid.updateStatus(location, timeSlot, newStatus, timestamp, 'coach');
+                }
+            });
+            
+            // Initialize with some sample data
+            const sampleStatuses = StatusUtils.generateAllDefaultStatuses();
+            
+            // Set a few classes as cancelled for demonstration
+            sampleStatuses[2].status = 'cancelled'; // Location A, 11am
+            sampleStatuses[2].last_updated = new Date(Date.now() - 3600000).toISOString(); // 1 hour ago
+            sampleStatuses[2].updated_by = 'coach';
+            
+            sampleStatuses[7].status = 'cancelled'; // Location B, 12pm
+            sampleStatuses[7].last_updated = new Date(Date.now() - 1800000).toISOString(); // 30 minutes ago
+            sampleStatuses[7].updated_by = 'coach';
+            
+            // Update both grids
+            parentGrid.updateAllStatuses(sampleStatuses);
+            coachGrid.updateAllStatuses(sampleStatuses);
+            
+            console.log('Components initialized successfully');
+        });
+    </script>
+</body>
+</html>

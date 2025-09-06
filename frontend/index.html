@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Status Dashboard - Parent View</title>
+    <meta name="description" content="Real-time football class status across all locations and time slots">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <h1>Class Status Dashboard</h1>
+        <p class="subtitle">Real-time football class availability</p>
+    </header>
+    
+    <main role="main">
+        <div class="dashboard-info">
+            <p>View the current status of football classes across all locations. Green lights indicate active classes, black lights indicate cancelled classes due to weather conditions.</p>
+        </div>
+        
+        <div id="status-grid-container" class="status-grid-container" role="region" aria-label="Class status grid">
+            <!-- Status grid will be dynamically generated here -->
+        </div>
+        
+        <div class="connection-status" id="connection-status" role="status" aria-live="polite">
+            <span class="status-indicator" id="connection-indicator" aria-hidden="true"></span>
+            <span class="status-text" id="connection-text">Connecting...</span>
+        </div>
+        
+        <div class="last-updated" id="last-updated" role="status" aria-live="polite">
+            Last updated: <span id="last-updated-time">Loading...</span>
+        </div>
+    </main>
+    
+    <footer>
+        <p>Status updates automatically. Hover over any class to see when it was last updated.</p>
+    </footer>
+    
+    <!-- Load Socket.IO for real-time updates -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <!-- Load utility modules -->
+    <script src="js/utils/ErrorHandler.js"></script>
+    <script src="js/utils/DateUtils.js"></script>
+    <script src="js/utils/StatusUtils.js"></script>
+    
+    <!-- Load components -->
+    <script src="js/components/Tooltip.js"></script>
+    <script src="js/components/StatusCell.js"></script>
+    <script src="js/components/StatusGrid.js"></script>
+    
+    <!-- Load main application -->
+    <script src="js/app.js"></script>
+</body>
+</html>

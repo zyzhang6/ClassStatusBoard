@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Dashboard - Minimal Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .auth-section { max-width: 400px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .error { color: red; margin-top: 5px; }
+        .success { color: green; margin-top: 5px; }
+        .dashboard-section { display: none; }
+        .status-grid { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        .status-grid th, .status-grid td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        .status-light { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto; cursor: pointer; }
+        .status-light.active { background-color: green; }
+        .status-light.cancelled { background-color: black; }
+    </style>
+</head>
+<body>
+    <h1>Coach Dashboard - Minimal Test</h1>
+    
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-section">
+        <h2>Login</h2>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit">Login</button>
+            <div id="login-message"></div>
+        </form>
+        <p><strong>Test credentials:</strong> admin / admin123</p>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="dashboard-section">
+        <h2>Welcome, <span id="coach-name"></span>!</h2>
+        <button id="logout-btn">Logout</button>
+        
+        <h3>Class Status Grid</h3>
+        <table class="status-grid">
+            <tr>
+                <th>Location</th>
+                <th>9am</th>
+                <th>10am</th>
+                <th>11am</th>
+                <th>12pm</th>
+            </tr>
+            <tr>
+                <td>Location A</td>
+                <td><div class="status-light active" data-location="Location A" data-timeslot="9am"></div></td>
+                <td><div class="status-light active" data-location="Location A" data-timeslot="10am"></div></td>
+                <td><div class="status-light active" data-location="Location A" data-timeslot="11am"></div></td>
+                <td><div class="status-light active" data-location="Location A" data-timeslot="12pm"></div></td>
+            </tr>
+            <tr>
+                <td>Location B</td>
+                <td><div class="status-light active" data-location="Location B" data-timeslot="9am"></div></td>
+                <td><div class="status-light active" data-location="Location B" data-timeslot="10am"></div></td>
+                <td><div class="status-light active" data-location="Location B" data-timeslot="11am"></div></td>
+                <td><div class="status-light active" data-location="Location B" data-timeslot="12pm"></div></td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        console.log('Minimal coach dashboard script loaded');
+        
+        let authToken = localStorage.getItem('authToken');
+        
+        // Check if already authenticated
+        if (authToken) {
+            verifyAuth();
+        }
+        
+        // Login form handler
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageEl = document.getElementById('login-message');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.data.tokens.accessToken;
+                    localStorage.setItem('authToken', authToken);
+                    showDashboard(data.data.coach);
+                    messageEl.innerHTML = '<div class="success">Login successful!</div>';
+                } else {
+                    messageEl.innerHTML = '<div class="error">' + data.message + '</div>';
+                }
+            } catch (error) {
+                messageEl.innerHTML = '<div class="error">Login failed: ' + error.message + '</div>';
+            }
+        });
+        
+        // Logout handler
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('authToken');
+            authToken = null;
+            showAuth();
+        });
+        
+        // Status light click handlers
+        document.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('status-light')) {
+                const location = e.target.dataset.location;
+                const timeslot = e.target.dataset.timeslot;
+                const currentStatus = e.target.classList.contains('active') ? 'active' : 'cancelled';
+                const newStatus = currentStatus === 'active' ? 'cancelled' : 'active';
+                
+                try {
+                    const response = await fetch(`/api/status/${encodeURIComponent(location)}/${timeslot}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    
+                    if (response.ok) {
+                        e.target.classList.remove('active', 'cancelled');
+                        e.target.classList.add(newStatus);
+                        console.log(`Updated ${location} ${timeslot} to ${newStatus}`);
+                    } else {
+                        console.error('Failed to update status');
+                    }
+                } catch (error) {
+                    console.error('Error updating status:', error);
+                }
+            }
+        });
+        
+        async function verifyAuth() {
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showDashboard(data.data.coach);
+                } else {
+                    showAuth();
+                }
+            } catch (error) {
+                showAuth();
+            }
+        }
+        
+        function showAuth() {
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('dashboard-section').style.display = 'none';
+        }
+        
+        function showDashboard(coach) {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+            document.getElementById('coach-name').textContent = coach.username;
+            loadStatusData();
+        }
+        
+        async function loadStatusData() {
+            try {
+                const response = await fetch('/api/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    updateGrid(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading status data:', error);
+            }
+        }
+        
+        function updateGrid(statuses) {
+            statuses.forEach(status => {
+                const light = document.querySelector(`[data-location="${status.location}"][data-timeslot="${status.timeslot}"]`);
+                if (light) {
+                    light.classList.remove('active', 'cancelled');
+                    light.classList.add(status.status);
+                }
+            });
+        }
+        
+        console.log('Minimal coach dashboard ready');
+    </script>
+</body>
+</html>

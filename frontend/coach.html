@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Dashboard - Class Status Management</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/coach.css">
+</head>
+<body>
+    <header>
+        <h1>Coach Dashboard</h1>
+        <p class="subtitle">Manage class status across all locations</p>
+    </header>
+
+    <main>
+        <!-- Authentication Section -->
+        <div id="auth-section" class="auth-section">
+            <div class="auth-container">
+                <h2>Coach Login</h2>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" required 
+                               minlength="3" autocomplete="username"
+                               aria-describedby="username-error">
+                        <div id="username-error" class="error-message" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" required 
+                               minlength="6" autocomplete="current-password"
+                               aria-describedby="password-error">
+                        <div id="password-error" class="error-message" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" id="login-button" class="login-button">
+                            <span class="button-text">Login</span>
+                            <span class="button-spinner" style="display: none;"></span>
+                        </button>
+                    </div>
+                    
+                    <div id="login-error" class="error-message" role="alert"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="dashboard-section" style="display: none;">
+            <!-- Coach Info -->
+            <div class="coach-info">
+                <div class="coach-welcome">
+                    <span>Welcome, <strong id="coach-username"></strong></span>
+                    <button id="logout-button" class="logout-button">Logout</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Info -->
+            <div class="dashboard-info">
+                <p>Click on any status light to toggle between active (green) and cancelled (black). Changes are saved automatically and broadcast to all users in real-time.</p>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="connection-status">
+                <div id="connection-indicator" class="status-indicator connecting"></div>
+                <span id="connection-text">Connecting...</span>
+            </div>
+
+            <!-- Status Grid Container -->
+            <div id="status-grid-container" class="status-grid-container">
+                <!-- Grid will be dynamically generated here -->
+            </div>
+
+            <!-- Last Updated -->
+            <div class="last-updated">
+                Last updated: <span id="last-updated-time">Loading...</span>
+            </div>
+
+            <!-- Update Feedback -->
+            <div id="update-feedback" class="update-feedback" style="display: none;">
+                <div class="feedback-content">
+                    <span class="feedback-icon"></span>
+                    <span class="feedback-message"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Football Training Company - Coach Administrative Interface</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/utils/ErrorHandler.js"></script>
+    <script src="js/utils/DateUtils.js"></script>
+    <script src="js/utils/StatusUtils.js"></script>
+    <script src="js/components/Tooltip.js"></script>
+    <script src="js/components/StatusCell.js"></script>
+    <script src="js/components/StatusGrid.js"></script>
+    <script src="js/coach.js"></script>
+</body>
+</html>

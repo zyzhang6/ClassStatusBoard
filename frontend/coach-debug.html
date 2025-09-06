@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Dashboard - Debug Version</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/coach.css">
+    <style>
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 300px;
+            z-index: 9999;
+            border-radius: 4px;
+        }
+        .debug-info h4 {
+            margin: 0 0 10px 0;
+            color: #4CAF50;
+        }
+        .debug-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            margin-top: 10px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug Info Panel -->
+    <div class="debug-info">
+        <h4>Debug Info</h4>
+        <div id="debug-status">Loading...</div>
+        <div class="debug-log" id="debug-log"></div>
+    </div>
+
+    <header>
+        <h1>Coach Dashboard (Debug)</h1>
+        <p class="subtitle">Manage class status across all locations</p>
+    </header>
+
+    <main>
+        <!-- Authentication Section -->
+        <div id="auth-section" class="auth-section">
+            <div class="auth-container">
+                <h2>Coach Login</h2>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" required 
+                               minlength="3" autocomplete="username"
+                               aria-describedby="username-error">
+                        <div id="username-error" class="error-message" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" required 
+                               minlength="6" autocomplete="current-password"
+                               aria-describedby="password-error">
+                        <div id="password-error" class="error-message" role="alert"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" id="login-button" class="login-button">
+                            <span class="button-text">Login</span>
+                            <span class="button-spinner" style="display: none;"></span>
+                        </button>
+                    </div>
+                    
+                    <div id="login-error" class="error-message" role="alert"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="dashboard-section" style="display: none;">
+            <!-- Coach Info -->
+            <div class="coach-info">
+                <div class="coach-welcome">
+                    <span>Welcome, <strong id="coach-username"></strong></span>
+                    <button id="logout-button" class="logout-button">Logout</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Info -->
+            <div class="dashboard-info">
+                <p>Click on any status light to toggle between active (green) and cancelled (black). Changes are saved automatically and broadcast to all users in real-time.</p>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="connection-status">
+                <div id="connection-indicator" class="status-indicator connecting"></div>
+                <span id="connection-text">Connecting...</span>
+            </div>
+
+            <!-- Status Grid Container -->
+            <div id="status-grid-container" class="status-grid-container">
+                <!-- Grid will be dynamically generated here -->
+            </div>
+
+            <!-- Last Updated -->
+            <div class="last-updated">
+                Last updated: <span id="last-updated-time">Loading...</span>
+            </div>
+
+            <!-- Update Feedback -->
+            <div id="update-feedback" class="update-feedback" style="display: none;">
+                <div class="feedback-content">
+                    <span class="feedback-icon"></span>
+                    <span class="feedback-message"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Football Training Company - Coach Administrative Interface (Debug)</p>
+    </footer>
+
+    <!-- Debug Script -->
+    <script>
+        // Debug logging
+        const debugLog = document.getElementById('debug-log');
+        const debugStatus = document.getElementById('debug-status');
+        
+        function debugMessage(message) {
+            console.log('[DEBUG]', message);
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.innerHTML += `<div>${timestamp}: ${message}</div>`;
+            debugLog.scrollTop = debugLog.scrollHeight;
+        }
+        
+        function updateDebugStatus(status) {
+            debugStatus.textContent = status;
+        }
+        
+        debugMessage('Debug script loaded');
+        updateDebugStatus('Debug script active');
+        
+        // Override console.log to capture all logs
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            debugMessage(args.join(' '));
+        };
+        
+        const originalError = console.error;
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            debugMessage('ERROR: ' + args.join(' '));
+        };
+        
+        debugMessage('Console override active');
+    </script>
+
+    <!-- Scripts -->
+    <script>debugMessage('Loading Socket.IO...');</script>
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script>debugMessage('Loading DateUtils...');</script>
+    <script src="js/utils/DateUtils.js"></script>
+    
+    <script>debugMessage('Loading StatusUtils...');</script>
+    <script src="js/utils/StatusUtils.js"></script>
+    
+    <script>debugMessage('Loading Tooltip...');</script>
+    <script src="js/components/Tooltip.js"></script>
+    
+    <script>debugMessage('Loading StatusCell...');</script>
+    <script src="js/components/StatusCell.js"></script>
+    
+    <script>debugMessage('Loading StatusGrid...');</script>
+    <script src="js/components/StatusGrid.js"></script>
+    
+    <script>debugMessage('Loading coach.js...');</script>
+    <script src="js/coach.js"></script>
+    
+    <script>
+        debugMessage('All scripts loaded');
+        updateDebugStatus('All scripts loaded - checking components...');
+        
+        setTimeout(() => {
+            debugMessage('Components check:');
+            debugMessage('DateUtils: ' + (typeof DateUtils !== 'undefined' ? 'OK' : 'MISSING'));
+            debugMessage('StatusUtils: ' + (typeof StatusUtils !== 'undefined' ? 'OK' : 'MISSING'));
+            debugMessage('Tooltip: ' + (typeof Tooltip !== 'undefined' ? 'OK' : 'MISSING'));
+            debugMessage('StatusCell: ' + (typeof StatusCell !== 'undefined' ? 'OK' : 'MISSING'));
+            debugMessage('StatusGrid: ' + (typeof StatusGrid !== 'undefined' ? 'OK' : 'MISSING'));
+            debugMessage('CoachDashboard: ' + (typeof window.CoachDashboard !== 'undefined' ? 'OK' : 'MISSING'));
+            
+            updateDebugStatus('Component check complete');
+        }, 100);
+    </script>
+</body>
+</html>
